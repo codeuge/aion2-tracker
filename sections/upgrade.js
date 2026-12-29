@@ -5,20 +5,19 @@
 
   function step(p, n) {
     const levels = Object.entries(p.card.skills).map(([s, t]) => `${s} +${t}`).join(', ');
-    let title, todo;
+    const title = Upgrade.title(p);
+    let todo;
     if (p.action === 'improve') {
-      title = p.enchant < 5 ? `Porta ${p.target} a +5` : `Ridistribuisci i livelli di ${p.target}`;
       todo = [p.enchant < 5 ? `Potenziala da +${p.enchant} a +5: ogni potenziamento aggiunge un livello a una skill.` : '',
         `Poi fai il reroll finché ottieni ${levels}.`].filter(Boolean);
     } else {
       const names = Object.keys(p.card.skills), cost = p.card.free ? 8 : 11;
-      title = `Crea ${p.target}`;
       todo = [`Craft mirato scegliendo ${names.join(', ')}: ${cost} milioni di Kina più i cristalli.`,
         `Portala a +5 e fai il reroll fino a ${levels}.`];
     }
     const drop = p.effect.filter(e => e.bad);
-    return `<li class="step"><img src="img/arcana/${p.card.id}.webp" alt="" width="72" height="72">
-      <div><h3>${n}. ${esc(title)}</h3>
+    return `<li class="step"><span class="art"><img src="img/arcana/${p.card.id}.webp" alt=""><img class="frame" src="img/arcana/frame.webp" alt=""></span>
+      <div><h3>${n}. ${n === 1 ? `<mark>${esc(title)}</mark>` : esc(title)}</h3>
         ${p.item ? `<p class="why">Ora hai ${esc(p.item.name)} +${p.enchant}${p.reasons.length ? `: ${esc(p.reasons.join('; '))}` : ''}.</p>` : '<p class="why">Lo slot è vuoto.</p>'}
         ${todo.map(t => `<p>${esc(t)}</p>`).join('')}
         ${p.effect.length ? `<ul class="changes">${p.effect.map(change).join('')}</ul>` : '<p class="why">Non cambia i livelli delle skill obiettivo, ma serve per il set e per i passi successivi.</p>'}
@@ -49,7 +48,7 @@
       <section><h2>${left ? `Ti mancano ${left} livelli` : 'Hai raggiunto la build del video'}</h2>
         <p>Ogni casella mostra il valore attuale e quello della build.</p>
         <div class="scroll" tabindex="0" role="region" aria-label="Livelli attuali e obiettivo"><table>
-          <thead><tr><th scope="col">Skill</th><th scope="col">Base</th><th scope="col">Arcana</th><th scope="col">Equipaggiamento</th><th scope="col">Totale</th></tr></thead>
+          <thead><tr><th scope="col">Skill</th><th scope="col">Base</th><th scope="col">Arcana</th><th scope="col">Gear</th><th scope="col">Totale</th></tr></thead>
           <tbody>${r.skills.map(s => `<tr><th scope="row">${esc(s.skill)}</th>${cell(s.base, s.baseTarget)}${cell(s.cards, s.cardsTarget)}${cell(s.gear, s.gearTarget)}
             <td class="total${s.now >= s.target ? ' ok' : ''}">${s.now} / ${s.target}</td></tr>`).join('')}</tbody></table></div>
       </section>
@@ -73,5 +72,5 @@
       <p class="lead">I prossimi passi per arrivare alla <a href="#arcana">build Assassin del video</a>.</p></div>`;
     Character.mount(root, draw);
   }
-  SECTIONS.push({ id: 'upgrade', title: 'Upgrade consigliati', render });
+  SECTIONS.push({ id: 'upgrade', title: 'Upgrade consigliati', menu: 'Upgrade', render });
 })();

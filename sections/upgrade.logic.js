@@ -75,5 +75,7 @@ window.Upgrade = (function () {
     return { skills, steps, pieces, base: skills.filter(s => s.base < s.baseTarget),
       unread: data.items.filter(i => !i.detail).map(i => i.slotPosName) };
   }
-  return { analyse };
+  const title = p => p.action === 'craft' ? `Crea ${p.target}`
+    : p.enchant < MAX ? `Porta ${p.target} a +5` : `Ridistribuisci i livelli di ${p.target}`;
+  return { analyse, title };
 })();

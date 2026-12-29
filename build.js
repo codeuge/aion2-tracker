@@ -18,7 +18,7 @@ const OUT = path.join(__dirname, '_site');
   }
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(path.join(OUT, 'data'), { recursive: true });
-  for (const p of ['index.html', 'css', 'js', 'sections', 'img'])
+  for (const p of ['index.html', 'css', 'js', 'sections', 'img', 'fonts', 'cursors'])
     fs.cpSync(path.join(__dirname, p), path.join(OUT, p), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'data', 'character.json'), JSON.stringify(data));
 })().catch(e => { console.error(e); process.exit(1); });

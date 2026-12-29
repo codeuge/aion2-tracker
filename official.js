@@ -44,7 +44,9 @@ async function readCharacter({ region, serverId, characterId }) {
   await Promise.all([reader(), reader(), reader()]);
   if (items.length && items.every(i => !i.detail)) throw new Fail(502, 'Il sito ufficiale non ha dato i dettagli dei pezzi.');
   return { fetched: Date.now(), region, serverId, characterId, profile: info.profile,
-    daevanion: info.daevanion?.boardList || [], skills: eq.skill?.skillList || [], items };
+    daevanion: info.daevanion?.boardList || [], skills: eq.skill?.skillList || [], items,
+    stats: (info.stat?.statList || []).map(s => ({ type: s.type, name: s.name, value: s.value, effects: s.statSecondList || [] })),
+    titles: info.title ? { owned: info.title.ownedCount, total: info.title.totalCount } : null };
 }
 
 module.exports = { readCharacter, getJson, Fail, REGIONS };

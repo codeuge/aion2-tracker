@@ -8,9 +8,9 @@ const PORT = Number(process.env.PORT) || 4173;
 const SEARCH = process.env.AION_SEARCH || 'https://api-search.plaync.com';
 const SAVE = path.join(process.env.AION_DATA || path.join(__dirname, 'data'), 'character.json');
 const COOLDOWN = Number(process.env.AION_COOLDOWN ?? 60000); // attesa tra due aggiornamenti, ms
-const PUBLIC = /^\/(index\.html|(css|js|sections|img)\/[\w./-]+)$/;
+const PUBLIC = /^\/(index\.html|(css|js|sections|img|fonts|cursors)\/[\w./-]+)$/;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+  '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 async function search(q) {
   const region = q.get('region'), name = (q.get('name') || '').trim();

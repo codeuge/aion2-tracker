@@ -4,7 +4,7 @@
 window.Character = (function () {
   const REGIONS = { eu: 'Europa', naw: 'NA West', nae: 'NA East', as: 'Asia', la: 'America Latina' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const icon = u => /^https:\/\/assets\.playnccdn\.com\//.test(u || '') ? esc(u) : '';
+  const icon = u => /^https:\/\/(assets\.playnccdn|profileimg\.plaync)\.com\//.test(u || '') ? esc(u) : '';
   const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
   const WORKFLOW = 'https://github.com/codeuge/aion2-tracker/actions/workflows/pages.yml';
   let data; // undefined = non ancora letto, null = nessun personaggio
@@ -20,7 +20,8 @@ window.Character = (function () {
     body: JSON.stringify({ region: c.region, serverId: String(c.serverId), characterId: c.characterId }) });
 
   // Scrive in root la barra del personaggio e, sotto, il contenuto della sezione
-  async function mount(root, draw) {
+  // head(data, comandi) sostituisce la barra standard (lo usa la Home)
+  async function mount(root, draw, head) {
     root.insertAdjacentHTML('beforeend', '<div class="who"></div><div class="content"></div>');
     const who = root.querySelector('.who'), content = root.querySelector('.content');
     if (location.protocol === 'file:') {
@@ -36,12 +37,13 @@ window.Character = (function () {
 
     function paint() {
       const p = data?.profile;
-      who.innerHTML = (p ? `<div class="whobar">
-          <div><b>${esc(p.characterName)}</b> <span>${esc(p.className)}, ${esc(p.serverName)} (${REGIONS[data.region]})</span>
-            <span>Combat Power ${Number(p.combatPower).toLocaleString('it-IT')}</span>
-            <span>Dati del ${new Date(data.fetched).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}</span></div>
-          ${LOCAL ? '<button type="button" data-do="refresh">Aggiorna</button>'
-            : `<a href="${WORKFLOW}" target="_blank" rel="noopener">Aggiorna su GitHub</a>`}</div>` : '') +
+      const when = `Dati del ${new Date(data?.fetched).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}`;
+      const controls = `<span>${when}</span> ${LOCAL ? '<button type="button" data-do="refresh">Aggiorna</button>'
+        : `<a class="btn" href="${WORKFLOW}" target="_blank" rel="noopener">Aggiorna su GitHub</a>`}`;
+      who.innerHTML = (!p ? '' : head ? head(data, controls) : `<div class="whobar">
+          <img src="${icon(p.profileImage)}" alt="" width="52" height="52">
+          <p><b class="name">${esc(p.characterName)}</b><span>${esc(p.className)}, ${esc(p.serverName)}</span></p>
+          <p class="controls">${controls}</p></div>`) +
         (!LOCAL ? '' : `<details${p ? '' : ' open'}><summary>${p ? 'Cambia personaggio' : 'Scegli il personaggio'}</summary>
           <form><label>Regione <select name="region">${Object.entries(REGIONS).map(([k, v]) =>
             `<option value="${k}"${k === data?.region ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -50,6 +52,7 @@ window.Character = (function () {
         <p class="status" role="status"></p>`;
       content.innerHTML = '';
       if (p) draw(content, data);
+      document.dispatchEvent(new Event('drawn'));
     }
     const say = (t, bad) => { const s = who.querySelector('.status'); s.textContent = t; s.classList.toggle('error', !!bad); };
 
@@ -72,5 +75,5 @@ window.Character = (function () {
       } catch (err) { say(err.message, true); }
     });
   }
-  return { mount, esc, icon };
+  return { mount, esc, icon, region: r => REGIONS[r] || r };
 })();
