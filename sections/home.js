@@ -1,69 +1,74 @@
-(function () {
-  const { esc, icon } = Character;
-  const num = n => Number(n).toLocaleString('it-IT', { useGrouping: 'always' });
+(() => {
+  const { esc, icon, num, gear, low } = Character;
   const RACE = { 1: 'Elyos', 2: 'Asmodian' };
+  const build = d => d.profile.className === ARCANA.className ? Upgrade.analyse(d) : null;
+  const sum = (list, key) => list.reduce((n, x) => n + x[key], 0);
 
-  function hero(data, controls) {
-    const p = data.profile, gs = (data.stats || []).find(s => s.type === 'ItemLevel');
-    const open = data.daevanion.reduce((n, b) => n + b.openNodeCount, 0), nodes = data.daevanion.reduce((n, b) => n + b.totalNodeCount, 0);
-    const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-    return `<div class="hero">
-      <div class="portrait"><img src="${icon(p.profileImage)}" alt="Ritratto di ${esc(p.characterName)}" width="512" height="512"><canvas width="72" height="90" aria-hidden="true"></canvas></div>
-      <div class="who-is">
-        <h1 class="name">${esc(p.characterName)}</h1>
-        <p class="title">${esc(p.titleName)}</p>
-        <dl class="big">${fact('Combat Power', num(p.combatPower))}${gs ? fact('Gear Score', num(gs.value)) : ''}</dl>
-        <dl class="facts"> 
-          ${fact('Classe', esc(p.className))}${fact('Livello', Number(p.characterLevel))}
-          ${fact('Server', `${esc(p.serverName)}, ${esc(Character.region(data.region))}`)}${fact('Fazione', esc(RACE[p.raceId] || p.raceName))}
-          ${nodes ? fact('Daevanion', `${num(open)} / ${num(nodes)}`) : ''}
-          ${data.titles ? fact('Titoli', `${num(data.titles.owned)} / ${num(data.titles.total)}`) : ''}
-        </dl>
-        <p class="controls">${controls}</p>
-      </div></div>`;
-  }
-
-  const meter = s => `<li><span>${esc(s.skill)}</span><b>${s.now} / ${s.target}</b>
-    <i class="meter"><i style="--v:${Math.min(1, s.now / s.target)}"></i></i></li>`;
-
-  function upgradeTile(data) {
-    if (data.profile.className !== ARCANA.className) return `<p>La build salvata è per ${ARCANA.className}.</p>`;
-    const r = Upgrade.analyse(data), left = r.skills.reduce((n, s) => n + Math.max(0, s.target - s.now), 0);
-    return `<div><p>${left ? `Mancano <b>${left} livelli</b> alla build del video.` : 'Build del video raggiunta.'}</p>
-      ${r.steps.length ? `<h3>Da fare adesso</h3><ol class="next">${r.steps.slice(0, 3).map((s, i) => `<li>${i ? esc(Upgrade.title(s)) : `<mark>${esc(Upgrade.title(s))}</mark>`}</li>`).join('')}</ol>` : ''}</div>
-      <ul class="meters">${r.skills.slice(0, 4).map(meter).join('')}</ul>`;
-  }
-  function gearTile(data) {
-    const items = data.items.filter(i => !/^Arcana/.test(i.slotPosName));
-    const low = items.filter(i => i.detail && i.detail.maxEnchantLevel === 15 && i.enchantLevel < 15).sort((a, b) => a.enchantLevel - b.enchantLevel);
-    return `<p>${items.length} pezzi equipaggiati. ${low.length ? `Da potenziare: ${low.slice(0, 3).map(i => `${esc(SLOT_NAME(i.slotPosName))} +${Number(i.enchantLevel)}`).join(', ')}.` : 'Tutti al potenziamento massimo.'}</p>
-      <div class="icons">${items.slice(0, 18).map(i => `<img src="${icon(i.icon)}" alt="" width="44" height="44">`).join('')}</div>`;
-  }
-  const arcanaTile = () => `<p>Le sei carte della build ${ARCANA.className}, i bonus dei set e i livelli finali.</p>
-    <div class="fan">${ARCANA.cards.map(c => `<span class="art"><img src="img/arcana/${c.id}.webp" alt=""><img class="frame" src="img/arcana/frame.webp" alt=""></span>`).join('')}</div>`;
-
-  const tile = (id, sprite, title, body) => `<a class="tile t-${id}" href="#${id}"><h2>${Sprites.svg(sprite)}${title}</h2><div class="body">${body}</div></a>`;
-
-  function draw(box, data) {
-    const gods = (data.stats || []).filter(s => /\[/.test(s.name));
-    box.innerHTML = `<div class="tiles">
-        ${tile('upgrade', 'anvil', 'Prossimi upgrade', upgradeTile(data))}
-        ${tile('gear', 'sword', 'Gear', gearTile(data))}
-        ${tile('arcana', 'card', 'Arcana', arcanaTile())}
+  // Ritratto, nome e numeri, sopra la scena del castello
+  function hero(data, buttons, when) {
+    const p = data.profile, gs = (data.stats || []).find(s => s.type === 'ItemLevel'), r = build(data);
+    const big = (k, v) => `<div><dt>${k}</dt><dd data-count="${Number(v)}">${num(v)}</dd></div>`;
+    const fact = (k, a, b) => `<div><dt>${k}</dt><dd>${a} <small>${b}</small></dd></div>`;
+    const nodes = sum(data.daevanion || [], 'totalNodeCount');
+    const left = r && r.skills.reduce((n, s) => n + Math.max(0, s.target - s.now), 0);
+    return `<div class="id">
+      <div class="niche"><div><img src="${icon(p.profileImage)}" alt="Ritratto di ${esc(p.characterName)}" width="512" height="512"></div><canvas data-scene="niche"></canvas></div>
+      <div class="bio">
+        <h1 style="--n:${Math.max(1, [...String(p.characterName)].length)}">${esc(p.characterName)}</h1>
+        <p class="sub"><b>${esc(p.titleName)}</b><br>${esc(p.className)} di livello ${Number(p.characterLevel)}, ${esc(RACE[p.raceId] || p.raceName)}<br>Server ${esc(p.serverName)}, ${esc(Character.region(data.region))}</p>
+        <dl class="big">${big('Combat Power', p.combatPower)}${gs ? big('Gear Score', gs.value) : ''}</dl>
       </div>
-      ${gods.length ? `<section><h2>Statistiche divine</h2><ul class="rows gods">${[...gods].sort((a, b) => b.value - a.value).map(s =>
-        `<li><span>${esc(s.name)}<small>${(s.effects || []).map(esc).join(', ')}</small></span><b>${num(s.value)}</b></li>`).join('')}</ul></section>` : ''}`;
+      <dl class="facts">
+        ${r ? fact('Alla build mancano', left, left === 1 ? 'livello' : 'livelli') : ''}
+        ${nodes ? fact('Daevanion', num(sum(data.daevanion, 'openNodeCount')), `/ ${num(nodes)}`) : ''}
+        ${data.titles ? fact('Titoli', num(data.titles.owned), `/ ${num(data.titles.total)}`) : ''}
+        ${fact('Dati del', when[0], when[1])}
+      </dl>
+      <div class="act">${r ? `<a class="go" href="#upgrade">${r.steps.length ? `<span>Prossimo passo</span> ${esc(Upgrade.title(r.steps[0]))}` : 'Le sei carte della build sono complete'}</a>` : ''}
+        <div class="controls">${buttons}</div></div>
+    </div>`;
   }
 
-  // Ritratto ridotto a pixel; passando sopra si vede l'originale. Se non si carica resta l'assassino.
-  function pixelate(box) {
-    const img = box.querySelector('img'), g = box.querySelector('canvas').getContext('2d');
-    const run = () => { g.imageSmoothingQuality = 'high'; g.drawImage(img, 51, 0, 410, 512, 0, 0, 72, 90); };
-    const fail = () => { box.classList.add('missing'); g.imageSmoothingEnabled = false; const c = document.createElement('canvas'); c.width = 12; c.height = 18; Sprites.paint(c.getContext('2d'), 'assassin', 0, 0); g.drawImage(c, 12, 12, 48, 72); };
-    if (img.complete) img.naturalWidth ? run() : fail(); else { img.onload = run; img.onerror = fail; }
+  hero.bare = html => `<h1 style="--n:6">Aion 2</h1>${html}`;
+
+  const line = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`;
+  const room = (id, title, text, rows) => `<a class="room" href="#${id}"><h2>${title}</h2><p>${text}</p>
+      <div class="view"><canvas data-scene="tile" data-name="${id}"></canvas></div><ul class="lines">${rows.join('')}</ul></a>`;
+
+  function rooms(data) {
+    const r = data && build(data), weak = data ? low(data) : [];
+    return room('arcana', 'Arcana', 'Le sei carte della build e i livelli finali', ARCANA.cards.slice(0, 3).map(c =>
+        line(`${c.name} of ${ARCANA.sets[c.set].suffix}`, Object.entries(c.skills)[0].join(' +')))) +
+      room('gear', 'Gear', data ? `${gear(data).length} pezzi equipaggiati, ${weak.length} da potenziare` : 'I pezzi equipaggiati, uno per uno', weak.slice(0, 3).map(i =>
+        line(esc(SLOT_NAME(i.slotPosName)), `+${Number(i.enchantLevel)} / ${Number(i.detail.maxEnchantLevel)}`))) +
+      room('upgrade', 'Upgrade', !r ? 'I prossimi passi per arrivare alla build' : r.steps.length ? `${r.steps.length} ${r.steps.length === 1 ? 'passo' : 'passi'} per arrivare alla build` : 'Carte complete, resta l’equipaggiamento',
+        r ? r.skills.slice(0, 3).map(s => line(esc(s.skill), `${s.now} / ${s.target}`)) : []);
   }
+
+  // Le statistiche divine come fila di candele: più alta la candela, più alto il valore
+  function candles(data) {
+    const gods = (data.stats || []).filter(s => /\[/.test(s.name)).sort((a, b) => b.value - a.value);
+    if (!gods.length) return '';
+    return `<section class="part">${Scenes.torch}<h2>Statistiche divine</h2>
+      <ol class="candles">${gods.map((s, n) => {
+        const [, stat, god] = s.name.match(/^(.*?)\s*\[(.*)\]/);
+        return `<li><div><canvas data-scene="candle" data-n="${n}" data-value="${Number(s.value)}" data-max="${Math.max(1, Number(gods[0].value))}"></canvas></div>
+          <b data-count="${Number(s.value)}">${num(s.value)}</b><h3>${esc(stat)}</h3><p class="god">${esc(god)}</p><p>${(s.effects || []).map(esc).join('<br>')}</p></li>`;
+      }).join('')}</ol></section>`;
+  }
+
   function render(root) {
-    Character.mount(root, (box, data) => { draw(box, data); pixelate(root.querySelector('.portrait')); }, hero);
+    root.innerHTML = `<section class="hero" data-light>
+        <div class="view"><canvas data-scene="castle"></canvas></div><div class="who"></div></section>
+      <div class="under"><div class="soil"><canvas data-scene="soil"></canvas></div>
+        <div class="wrap"><div class="rooms">${rooms()}</div><div class="content"></div></div></div>`;
+    Character.mount(root, (box, data) => {
+      root.querySelector('.rooms').innerHTML = rooms(data);
+      box.innerHTML = candles(data);
+      const niche = root.querySelector('.niche'), img = niche.querySelector('img');
+      const lost = () => niche.classList.add('empty');
+      if (img.complete && !img.naturalWidth) lost(); else img.onerror = lost;
+    }, hero);
   }
-  SECTIONS.push({ id: 'home', sprite: 'castle', title: 'Home', render });
+  SECTIONS.push({ id: 'home', title: 'Home', render });
 })();

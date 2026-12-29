@@ -9,5 +9,5 @@ Sito personale per Aion 2: build Arcana Assassin (Season 2), equipaggiamento del
 
 Build dal video di [Krix Domi](https://www.youtube.com/watch?v=W53-Zm5Llrc). Progetto amatoriale, non affiliato a NCSOFT. Aion 2, i suoi nomi e le sue immagini sono di NCSOFT.
 
-Pixel art originale, disegnata in codice in `js/sprites.js` e `js/scene.js`.
-Caratteri: Jacquard 12, Jersey 15 e Alegreya Sans, licenza SIL OFL (testi in `fonts/`).
+Pixel art originale, disegnata in codice: il castello in `js/castle.js`, le stanze in `js/rooms.js`, torce, candele e cornici in `js/scenes.js`.
+Caratteri: Grenze (con l’aggiunta delle lettere cirilliche uguali a quelle latine) e Ysabeau Office, licenza SIL OFL (testi in `fonts/`).

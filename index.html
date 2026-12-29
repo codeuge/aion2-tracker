@@ -4,17 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aion 2</title>
+<meta name="description" content="Build Arcana Assassin, equipaggiamento e prossimi upgrade in Aion 2.">
+<meta name="theme-color" content="#0b1213">
 <link rel="icon" href="img/favicon.svg">
-<link rel="preload" href="fonts/jacquard-12.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/grenze.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ysabeau-office.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   // Prima del CSS, per non mostrare per un attimo il tema sbagliato
   (function () {
     var t, m; try { t = localStorage.getItem('aion2-theme'); m = localStorage.getItem('aion2-motion'); } catch (e) {}
     document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t
       : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    // Effetti: vale la scelta fatta nel sito. Con le animazioni di sistema spente si parte in 'calm':
-    // le scene restano vive, ma niente scia, comparse e transizioni
-    document.documentElement.dataset.motion = m === 'on' || m === 'off' ? m
+    // Effetti: vale la scelta fatta nel sito. Con le animazioni di sistema spente si parte da quelli ridotti:
+    // scene, luci, scia e dissolvenze restano, spariscono solo i grandi movimenti
+    document.documentElement.dataset.motion = /^(on|calm|off)$/.test(m) ? m
       : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'on';
   })();
 </script>
@@ -22,29 +25,27 @@
 </head>
 <body>
 <a class="skip" href="#main">Vai al contenuto</a>
-<header class="top">
-  <div class="bar">
-    <a class="brand" href="#home">Aion 2</a>
-    <nav id="nav" aria-label="Sezioni"></nav>
-    <button type="button" id="motion" class="icon-btn" aria-label="Effetti">
-      <span data-sprite="fire"></span>
-    </button>
-    <button type="button" id="theme" class="icon-btn">
-      <span class="sun" data-sprite="sun"></span><span class="moon" data-sprite="moon"></span>
-    </button>
-  </div>
-  <div id="progress" aria-hidden="true"></div>
+<header class="bar" id="bar">
+  <a class="brand" href="#home">Aion 2</a>
+  <nav id="nav" aria-label="Sezioni"></nav>
+  <button type="button" id="motion"></button>
+  <button type="button" id="theme"></button>
+  <i id="progress" aria-hidden="true"></i>
 </header>
-<div id="scene" class="scene" aria-hidden="true"></div>
-<p id="motion-tip" hidden>Il tuo sistema ha le animazioni disattivate: scia, comparse e transizioni sono spente. <button type="button" data-tip="on">Attiva tutto</button> <button type="button" data-tip="calm">Va bene così</button></p>
 <main id="main" tabindex="-1"></main>
-<div id="road" class="scene" aria-hidden="true"></div>
-<footer><p>Progetto amatoriale, non affiliato a NCSOFT. Aion 2, i suoi nomi e le sue immagini sono di NCSOFT.</p></footer>
+<p class="status" id="status" role="status"></p>
+<footer class="wrap"><p>Progetto amatoriale, non affiliato a NCSOFT. Aion 2, i suoi nomi e le sue immagini sono di NCSOFT.</p></footer>
 <noscript>Questo sito richiede JavaScript.</noscript>
 
 <script>window.SECTIONS = [];</script>
-<script src="js/sprites.js"></script>
-<script src="js/scene.js"></script>
+<!-- Pixel art: motore, disegni, animazione -->
+<script src="js/px.js"></script>
+<script src="js/castle.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/scenes.js"></script>
+<!-- Dati -->
 <script src="js/character.js"></script>
 <script src="sections/arcana.data.js"></script>
 <script src="sections/upgrade.logic.js"></script>
@@ -53,7 +54,6 @@
 <script src="sections/arcana.js"></script>
 <script src="sections/gear.js"></script>
 <script src="sections/upgrade.js"></script>
-<script src="js/effects.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

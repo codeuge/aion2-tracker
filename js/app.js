@@ -1,69 +1,88 @@
-// Menu, navigazione e tema. Ogni sezione si registra con SECTIONS.push({ id, title, render(root, param) }).
+// Menu, navigazione, tema ed effetti. Ogni sezione si registra con SECTIONS.push({ id, title, render(root, param), go(param) }).
 // L'indirizzo è #sezione oppure #sezione/parametro, per esempio #gear/Ring1.
-(function () {
+// go(param), se c'è, aggiorna la sezione già aperta senza ridisegnarla tutta.
+(() => {
   const root = document.documentElement;
-  const nav = document.getElementById('nav');
-  const main = document.getElementById('main');
-  const toggle = document.getElementById('theme');
+  const [nav, main, themeBtn, motionBtn] = ['nav', 'main', 'theme', 'motion'].map(id => document.getElementById(id));
   let current = null;
-  document.querySelectorAll('[data-sprite]').forEach(el => { el.innerHTML = Sprites.svg(el.dataset.sprite); });
-
-  // Dissolvenza tra una vista e l'altra, dove il browser la supporta
-  const fade = run => document.startViewTransition && !Effects.calm() ? document.startViewTransition(run) : run();
-
-  function show(moveFocus) {
+  const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* resta fino alla chiusura */ } };
+  const route = () => {
     const [id, param] = location.hash.slice(1).split('/');
-    const section = SECTIONS.find(s => s.id === id) || SECTIONS[0];
-    const same = section === current && moveFocus;
+    return { section: SECTIONS.find(s => s.id === id) || SECTIONS[0], param };
+  };
+
+  function finish() {
+    Stage.sweep();
+    Scenes.mount(main);
+    Effects.reveal();
+    Effects.count();
+    Effects.scrolled();
+  }
+  function show({ section, param }) {
     current = section;
-    nav.innerHTML = SECTIONS.map(s =>
-      `<a href="#${s.id}"${s === section ? ' aria-current="page"' : ''}>${Sprites.svg(s.sprite)}<span>${s.menu || s.title}</span></a>`).join('');
+    document.body.dataset.page = section.id;
     document.title = `${section.title} – Aion 2`;
-    main.className = `page-${section.id}${same ? ' same' : ''}`;
-    Scene.set(document.getElementById('scene'), section.id);
+    nav.innerHTML = SECTIONS.map(s => `<a href="#${s.id}"${s === section ? ' aria-current="page"' : ''}>${s.title}</a>`).join('');
     main.innerHTML = '';
     section.render(main, param);
-    if (moveFocus) {
-      main.focus({ preventScroll: true });
-      if (!same || innerWidth < 900) scrollTo({ top: 0, behavior: 'instant' });
-    }
-    Effects.reveal();
+    finish();
   }
 
-  function label() {
-    const next = root.dataset.theme === 'dark' ? 'chiaro' : 'scuro';
-    toggle.setAttribute('aria-label', `Passa al tema ${next}`);
-    toggle.title = `Tema ${next}`;
+  // Cambio di vista: dissolvenza. Con tutti gli effetti, dalla Home si entra nella stanza scelta
+  function change(run, door) {
+    if (!document.startViewTransition || !Effects.any()) return run();
+    const zoom = Effects.all() && door;
+    if (zoom) door.style.viewTransitionName = 'room';
+    const v = document.startViewTransition(() => {
+      if (zoom) door.style.viewTransitionName = '';
+      run();
+      const hall = zoom && main.querySelector('.hall .view');
+      if (hall) hall.style.viewTransitionName = 'room';
+    });
+    v.finished.finally(() => { const hall = main.querySelector('.hall .view'); if (hall) hall.style.viewTransitionName = ''; });
   }
-  toggle.addEventListener('click', () => fade(() => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('aion2-theme', root.dataset.theme); } catch { /* resta fino alla chiusura */ }
-    label();
-    Scene.rebuild();
+
+  addEventListener('hashchange', () => {
+    if (location.hash === '#main') return;
+    const to = route();
+    if (to.section === current && current.go?.(to.param)) return;
+    change(() => { show(to); main.focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' }); },
+      main.querySelector(`.room[href="#${to.section.id}"] .view`));
+  });
+  document.addEventListener('drawn', finish);
+
+  // Tema: di notte il tema scuro, all'alba quello chiaro
+  function themeLabel() {
+    const name = Stage.dark() ? 'scuro' : 'chiaro';
+    themeBtn.innerHTML = `Tema<span>: ${name}</span>`;
+    themeBtn.setAttribute('aria-label', `Tema: ${name}`);
+    themeBtn.title = `Passa al tema ${Stage.dark() ? 'chiaro' : 'scuro'}`;
+    document.querySelector('meta[name="theme-color"]').content = Stage.dark() ? '#0b1213' : '#ccd2c4';
+  }
+  themeBtn.addEventListener('click', () => change(() => {
+    root.dataset.theme = Stage.dark() ? 'light' : 'dark';
+    save('aion2-theme', root.dataset.theme);
+    themeLabel();
+    Scenes.rock();
+    Stage.rebuild();
   }));
 
-  // Interruttore degli effetti e avviso per chi ha le animazioni spente nel sistema
-  const motion = document.getElementById('motion'), tip = document.getElementById('motion-tip');
-  let chosen; try { chosen = localStorage.getItem('aion2-motion'); } catch { /* nessuna scelta salvata */ }
-  function setMotion(value) {
-    root.dataset.motion = value;
-    try { localStorage.setItem('aion2-motion', value); } catch { /* resta fino alla chiusura */ }
-    tip.hidden = true;
-    motionLabel();
-    show(false); // ripete le animazioni d'ingresso, così si vede subito l'effetto
-  }
+  // Effetti: spenti, ridotti, tutti
+  const NEXT = { off: 'calm', calm: 'on', on: 'off' }, NAME = { off: 'spenti', calm: 'ridotti', on: 'tutti' };
   function motionLabel() {
-    const on = root.dataset.motion === 'on'; 
-    motion.setAttribute('aria-pressed', on);
-    motion.title = on ? 'Effetti attivi' : root.dataset.motion === 'calm' ? 'Effetti ridotti' : 'Effetti spenti';
+    const m = root.dataset.motion;
+    motionBtn.innerHTML = `Effetti<span>: ${NAME[m]}</span>`;
+    motionBtn.setAttribute('aria-label', `Effetti: ${NAME[m]}`);
+    motionBtn.title = { off: 'Riaccendi le scene', calm: 'Attiva anche parallasse, zoom e carte inclinate', on: 'Ferma tutte le animazioni' }[m];
   }
-  motion.addEventListener('click', () => setMotion(root.dataset.motion === 'on' ? 'off' : 'on')); 
-  tip.addEventListener('click', e => { if (e.target.dataset.tip) setMotion(e.target.dataset.tip); });
-  tip.hidden = !!chosen || root.dataset.motion === 'on';
-  motionLabel();
+  motionBtn.addEventListener('click', () => {
+    root.dataset.motion = NEXT[root.dataset.motion];
+    save('aion2-motion', root.dataset.motion);
+    motionLabel();
+    show(route()); // ripete le animazioni d'ingresso, così si vede subito la differenza
+  });
 
-  addEventListener('hashchange', () => { if (location.hash !== '#main') fade(() => show(true)); });
-  label();
-  show(false);
-  Scene.set(document.getElementById('road'), 'road');
+  themeLabel();
+  motionLabel();
+  show(route());
 })();
