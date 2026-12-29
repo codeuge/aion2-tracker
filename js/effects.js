@@ -44,46 +44,38 @@ window.Effects = (function () {
     el.style.setProperty('--rx', `${(.5 - (e.clientY - r.top) / r.height) * 12}deg`);
   }, { passive: true });
 
-  // Scia: un tratto che si assottiglia e svanisce, come il filo di una lama
-  const LIFE = 260, WIDTH = 5;
+  // Scia: braci quadrate che salgono e si spengono, allineate alla griglia dei pixel
+  const PX = 3, HOT = ['#fff2b8', '#ffd05e', '#f28c32', '#c7432b', '#7a2430'];
   const canvas = document.createElement('canvas');
   canvas.id = 'trail';
   canvas.setAttribute('aria-hidden', 'true');
   document.body.append(canvas);
   const ctx = canvas.getContext('2d');
-  let points = [], running = false, color = '';
-  const size = () => { canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio; };
+  let bits = [], running = false, lx = 0, ly = 0;
+  const size = () => { canvas.width = Math.ceil(innerWidth / PX); canvas.height = Math.ceil(innerHeight / PX); canvas.style.width = canvas.width * PX + 'px'; canvas.style.height = canvas.height * PX + 'px'; };
   size();
   addEventListener('resize', size);
-
   function draw() {
-    const now = performance.now();
-    points = points.filter(p => now - p.t < LIFE);
-    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    ctx.strokeStyle = color;
-    ctx.lineCap = 'round';
-    for (let i = 1; i < points.length; i++) {
-      const k = 1 - (now - points[i].t) / LIFE;
-      ctx.globalAlpha = k * .6;
-      ctx.lineWidth = Math.max(.4, k * WIDTH);
-      ctx.beginPath();
-      ctx.moveTo(points[i - 1].x, points[i - 1].y);
-      ctx.lineTo(points[i].x, points[i].y);
-      ctx.stroke();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    bits = bits.filter(b => ++b.age < b.life);
+    for (const b of bits) {
+      b.x += b.vx; b.y += b.vy; b.vy -= .012;
+      ctx.fillStyle = HOT[Math.floor(b.age / b.life * HOT.length)];
+      const s = b.age < b.life * .35 ? 2 : 1;
+      ctx.fillRect(Math.round(b.x), Math.round(b.y), s, s);
     }
-    running = points.length > 0;
+    running = bits.length > 0;
     if (running) requestAnimationFrame(draw);
   }
+  function spark(x, y, n, force) {
+    for (let i = 0; i < n; i++) bits.push({ x: x / PX, y: y / PX, vx: (Math.random() - .5) * force, vy: (Math.random() - .5) * force, age: 0, life: 16 + Math.random() * 22 });
+    if (!running) { running = true; requestAnimationFrame(draw); }
+  }
   addEventListener('pointermove', e => {
-    if (calm() || e.pointerType !== 'mouse') return;
-    points.push({ x: e.clientX, y: e.clientY, t: performance.now() });
-    if (!running) {
-      running = true;
-      color = getComputedStyle(document.documentElement).getPropertyValue('--accent');
-      requestAnimationFrame(draw);
-    }
+    if (calm() || e.pointerType !== 'mouse' || Math.hypot(e.clientX - lx, e.clientY - ly) < 7) return;
+    lx = e.clientX; ly = e.clientY;
+    spark(lx + 4, ly + 4, 2, .35);
   }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => { points = []; });
+  addEventListener('pointerdown', e => { if (!calm() && e.pointerType === 'mouse') spark(e.clientX, e.clientY, 14, 1.8); }, { passive: true });
   return { reveal, calm };
 })();

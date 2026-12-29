@@ -87,5 +87,5 @@
       </section>`;
   }
 
-  SECTIONS.push({ id: 'arcana', title: 'Arcana', render, total });
+  SECTIONS.push({ id: 'arcana', sprite: 'card', title: 'Arcana', render, total });
 })();

@@ -93,5 +93,5 @@
     });
   }
   window.SLOT_NAME = name;
-  SECTIONS.push({ id: 'gear', title: 'Gear', render });
+  SECTIONS.push({ id: 'gear', sprite: 'sword', title: 'Gear', render });
 })();

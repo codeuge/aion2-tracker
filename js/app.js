@@ -6,6 +6,7 @@
   const main = document.getElementById('main');
   const toggle = document.getElementById('theme');
   let current = null;
+  document.querySelectorAll('[data-sprite]').forEach(el => { el.innerHTML = Sprites.svg(el.dataset.sprite); });
 
   // Dissolvenza tra una vista e l'altra, dove il browser la supporta
   const fade = run => document.startViewTransition && !Effects.calm() ? document.startViewTransition(run) : run();
@@ -16,9 +17,10 @@
     const same = section === current && moveFocus;
     current = section;
     nav.innerHTML = SECTIONS.map(s =>
-      `<a href="#${s.id}"${s === section ? ' aria-current="page"' : ''}>${s.menu || s.title}</a>`).join('');
+      `<a href="#${s.id}"${s === section ? ' aria-current="page"' : ''}>${Sprites.svg(s.sprite)}<span>${s.menu || s.title}</span></a>`).join('');
     document.title = `${section.title} – Aion 2`;
     main.className = `page-${section.id}${same ? ' same' : ''}`;
+    Scene.set(document.getElementById('scene'), section.id);
     main.innerHTML = '';
     section.render(main, param);
     if (moveFocus) {
@@ -37,6 +39,7 @@
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('aion2-theme', root.dataset.theme); } catch { /* resta fino alla chiusura */ }
     label();
+    Scene.rebuild();
   }));
 
   // Interruttore degli effetti e avviso per chi ha le animazioni spente nel sistema
@@ -50,11 +53,11 @@
     show(false); // ripete le animazioni d'ingresso, così si vede subito l'effetto
   }
   function motionLabel() {
-    const on = root.dataset.motion === 'on';
+    const on = root.dataset.motion === 'on'; 
     motion.setAttribute('aria-pressed', on);
-    motion.title = on ? 'Effetti attivi' : 'Effetti spenti';
+    motion.title = on ? 'Effetti attivi' : root.dataset.motion === 'calm' ? 'Effetti ridotti' : 'Effetti spenti';
   }
-  motion.addEventListener('click', () => setMotion(root.dataset.motion === 'on' ? 'off' : 'on'));
+  motion.addEventListener('click', () => setMotion(root.dataset.motion === 'on' ? 'off' : 'on')); 
   tip.addEventListener('click', e => { if (e.target.dataset.tip) setMotion(e.target.dataset.tip); });
   tip.hidden = !!chosen || root.dataset.motion === 'on';
   motionLabel();
@@ -62,4 +65,5 @@
   addEventListener('hashchange', () => { if (location.hash !== '#main') fade(() => show(true)); });
   label();
   show(false);
+  Scene.set(document.getElementById('road'), 'road');
 })();

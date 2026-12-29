@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aion 2</title>
 <link rel="icon" href="img/favicon.svg">
-<link rel="preload" href="fonts/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jacquard-12.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   // Prima del CSS, per non mostrare per un attimo il tema sbagliato
   (function () {
     var t, m; try { t = localStorage.getItem('aion2-theme'); m = localStorage.getItem('aion2-motion'); } catch (e) {}
     document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t
       : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    // Effetti: vale la scelta fatta nel sito, altrimenti l'impostazione del sistema
+    // Effetti: vale la scelta fatta nel sito. Con le animazioni di sistema spente si parte in 'calm':
+    // le scene restano vive, ma niente scia, comparse e transizioni
     document.documentElement.dataset.motion = m === 'on' || m === 'off' ? m
-      : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+      : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'on';
   })();
 </script>
 <link rel="stylesheet" href="css/style.css">
@@ -26,21 +27,24 @@
     <a class="brand" href="#home">Aion 2</a>
     <nav id="nav" aria-label="Sezioni"></nav>
     <button type="button" id="motion" class="icon-btn" aria-label="Effetti">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.800 5.200L17 10l-5.200 1.800L10 17l-1.800-5.200L3 10l5.200-1.800zM18 14.500l.9 2.600 2.600.9-2.600.9-.9 2.600-.9-2.600-2.600-.9 2.600-.9z"/><path class="slash" d="M4 21L21 4"/></svg>
+      <span data-sprite="fire"></span>
     </button>
     <button type="button" id="theme" class="icon-btn">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></g><path class="moon" d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg>
+      <span class="sun" data-sprite="sun"></span><span class="moon" data-sprite="moon"></span>
     </button>
   </div>
   <div id="progress" aria-hidden="true"></div>
 </header>
-<p id="motion-tip" hidden>Il tuo sistema ha le animazioni disattivate, quindi gli effetti del sito sono spenti. <button type="button" data-tip="on">Attiva effetti</button> <button type="button" data-tip="off">Lascia spenti</button></p>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="arch" clipPathUnits="objectBoundingBox"><path d="M0 1V.4C0 .22 .2 .1 .5 0 .8 .1 1 .22 1 .4V1z"/></clipPath></svg>
+<div id="scene" class="scene" aria-hidden="true"></div>
+<p id="motion-tip" hidden>Il tuo sistema ha le animazioni disattivate: scia, comparse e transizioni sono spente. <button type="button" data-tip="on">Attiva tutto</button> <button type="button" data-tip="calm">Va bene così</button></p>
 <main id="main" tabindex="-1"></main>
+<div id="road" class="scene" aria-hidden="true"></div>
 <footer><p>Progetto amatoriale, non affiliato a NCSOFT. Aion 2, i suoi nomi e le sue immagini sono di NCSOFT.</p></footer>
 <noscript>Questo sito richiede JavaScript.</noscript>
 
 <script>window.SECTIONS = [];</script>
+<script src="js/sprites.js"></script>
+<script src="js/scene.js"></script>
 <script src="js/character.js"></script>
 <script src="sections/arcana.data.js"></script>
 <script src="sections/upgrade.logic.js"></script>

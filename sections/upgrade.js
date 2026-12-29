@@ -45,7 +45,7 @@
     const ringNeed = r.skills.filter(s => active.skills.includes(s.skill) && s.cards > s.cardsTarget && s.gear < s.gearTarget).map(s => s.skill);
     box.innerHTML = `
       ${r.unread.length ? `<p class="notice error">Non sono riuscito a leggere ${esc(r.unread.map(SLOT_NAME).join(', '))}: i conti possono essere sbagliati. Prova ad aggiornare.</p>` : ''}
-      <section><h2>${left ? `Ti mancano ${left} livelli` : 'Hai raggiunto la build del video'}</h2>
+      <section><h2>${left ? `Mancano ${left} livelli` : 'Hai raggiunto la build del video'}</h2>
         <p>Ogni casella mostra il valore attuale e quello della build.</p>
         <div class="scroll" tabindex="0" role="region" aria-label="Livelli attuali e obiettivo"><table>
           <thead><tr><th scope="col">Skill</th><th scope="col">Base</th><th scope="col">Arcana</th><th scope="col">Gear</th><th scope="col">Totale</th></tr></thead>
@@ -68,9 +68,9 @@
   }
 
   function render(root) {
-    root.innerHTML = `<div class="intro"><h1>Upgrade consigliati</h1>
+    root.innerHTML = `<div class="intro"><h1>Prossimi upgrade</h1>
       <p class="lead">I prossimi passi per arrivare alla <a href="#arcana">build Assassin del video</a>.</p></div>`;
     Character.mount(root, draw);
   }
-  SECTIONS.push({ id: 'upgrade', title: 'Upgrade consigliati', menu: 'Upgrade', render });
+  SECTIONS.push({ id: 'upgrade', sprite: 'anvil', title: 'Prossimi upgrade', menu: 'Upgrade', render });
 })();
