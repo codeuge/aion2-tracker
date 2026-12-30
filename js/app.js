@@ -12,6 +12,7 @@
   };
 
   function finish() {
+    Tips.scan(main);
     Stage.sweep();
     Scenes.mount(main);
     Effects.reveal();

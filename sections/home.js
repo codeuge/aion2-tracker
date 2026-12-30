@@ -31,7 +31,7 @@
 
   hero.bare = html => `<h1 style="--n:6">Aion 2</h1>${html}`;
 
-  const line = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`;
+  const line = (a, b, stat) => `<li${stat ? ` data-stat="${stat}"` : ''}><span>${a}</span><b>${b}</b></li>`;
   const room = (id, title, text, rows) => `<a class="room" href="#${id}"><h2>${title}</h2><p>${text}</p>
       <div class="view"><canvas data-scene="tile" data-name="${id}"></canvas></div><ul class="lines">${rows.join('')}</ul></a>`;
 
@@ -40,7 +40,7 @@
     return room('arcana', 'Arcana', 'Le sei carte della build e i livelli finali', ARCANA.cards.slice(0, 3).map(c =>
         line(`${c.name} of ${ARCANA.sets[c.set].suffix}`, Object.entries(c.skills)[0].join(' +')))) +
       room('gear', 'Gear', data ? `${gear(data).length} pezzi equipaggiati, ${weak.length} da potenziare` : 'I pezzi equipaggiati, uno per uno', weak.slice(0, 3).map(i =>
-        line(esc(SLOT_NAME(i.slotPosName)), `+${Number(i.enchantLevel)} / ${Number(i.detail.maxEnchantLevel)}`))) +
+        line(esc(SLOT_NAME(i.slotPosName)), `+${Number(i.enchantLevel)} / ${Number(i.detail.maxEnchantLevel)}`, 'Potenziamento'))) +
       room('upgrade', 'Upgrade', !r ? 'I prossimi passi per arrivare alla build' : r.steps.length ? `${r.steps.length} ${r.steps.length === 1 ? 'passo' : 'passi'} per arrivare alla build` : 'Carte complete, resta l’equipaggiamento',
         r ? r.skills.slice(0, 3).map(s => line(esc(s.skill), `${s.now} / ${s.target}`)) : []);
   }
@@ -52,7 +52,7 @@
     return `<section class="part">${Scenes.torch}<h2>Statistiche divine</h2>
       <ol class="candles">${gods.map((s, n) => {
         const [, stat, god] = s.name.match(/^(.*?)\s*\[(.*)\]/);
-        return `<li><div><canvas data-scene="candle" data-n="${n}" data-value="${Number(s.value)}" data-max="${Math.max(1, Number(gods[0].value))}"></canvas></div>
+        return `<li data-stat="${esc(s.name)}"><div><canvas data-scene="candle" data-n="${n}" data-value="${Number(s.value)}" data-max="${Math.max(1, Number(gods[0].value))}"></canvas></div>
           <b data-count="${Number(s.value)}">${num(s.value)}</b><h3>${esc(stat)}</h3><p class="god">${esc(god)}</p><p>${(s.effects || []).map(esc).join('<br>')}</p></li>`;
       }).join('')}</ol></section>`;
   }

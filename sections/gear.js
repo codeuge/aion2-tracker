@@ -32,7 +32,7 @@
       <h2>Arcana</h2>${group(CARDS, 'cards6')}
       ${other.length ? `<h2>Altro</h2>${group(other, 'cards6')}` : ''}
       ${weak.length ? `<div class="weak"><h2>Da potenziare</h2><p class="small">Nella griglia hanno l’angolo ambra. Prima i più indietro.</p>
-        <ul class="lines">${weak.map(i => `<li><a href="#gear/${esc(i.slotPosName)}">${esc(name(i.slotPosName))}</a><b>+${Number(i.enchantLevel)} / ${Number(i.detail.maxEnchantLevel)}</b></li>`).join('')}</ul></div>` : ''}</nav>`;
+        <ul class="lines">${weak.map(i => `<li><a href="#gear/${esc(i.slotPosName)}">${esc(name(i.slotPosName))}</a><b data-stat="Potenziamento">+${Number(i.enchantLevel)} / ${Number(i.detail.maxEnchantLevel)}</b></li>`).join('')}</ul></div>` : ''}</nav>`;
   }
 
   // Cosa conta di questo pezzo per la build della sezione Arcana
@@ -97,6 +97,7 @@
     page.classList.toggle('picked', !!found);
     page.querySelectorAll('.slot[data-slot]').forEach(a => a.dataset.slot === item.slotPosName ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     piece.innerHTML = `<a class="btn back" href="#gear">Tutti i pezzi</a>${detail(item, data.profile.className)}`;
+    Tips.scan(piece);
     piece.classList.toggle('fresh', !!moved);
     if (moved) { void piece.offsetWidth; piece.classList.add('fresh'); }
     if (moved && !matchMedia('(min-width: 1001px)').matches) {

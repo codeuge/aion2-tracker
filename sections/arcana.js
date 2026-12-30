@@ -23,7 +23,7 @@
       <div class="panel">
         <p class="type">${c.name} Item Level 90(+5)</p>
         <h3 class="g-Unique">+5 ${item}</h3>
-        <p class="enhance"><span>Enhance Level</span><span>+5 (MAX)</span></p>
+        <p class="enhance" data-stat="Enhance Level"><span>Enhance Level</span><span>+5 (MAX)</span></p>
         <h4>Equipped Effect</h4>
         <ul>${stats}${skills}</ul>
         <p class="note">${c.note}${c.force ? ' Probabile craft forzato.' : ''}

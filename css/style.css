@@ -28,6 +28,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: 96px; scrollbar-color: var(--edge) var(--rock); cursor: url(../cursors/dagger.svg) 2 2, auto; }
 a, button, summary, select, label { cursor: url(../cursors/dagger-lit.svg) 2 2, pointer; }
 input { cursor: url(../cursors/quill.svg) 2 30, text; }
+[data-stat]:not(a *) { cursor: url(../cursors/dagger-ask.svg) 2 2, help; }
 button:disabled { cursor: not-allowed; }
 body { margin: 0; background: var(--rock) var(--rock-img) 50% 0 / calc(var(--z) * 192px); image-rendering: pixelated; color: var(--ink); font: 500 1.125rem/1.5 "Ysabeau Office", "Segoe UI", sans-serif; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: break-word; }
 h1, h2, h3, h4, p, dl, dd, ul, ol { margin: 0; }
@@ -85,6 +86,15 @@ main:focus, h2:focus { outline: none; }
 .first .pick { position: static; }
 .found { display: flex; flex-wrap: wrap; gap: 8px; }
 .found:not(:empty) { margin-top: 14px; }
+/* Descrizione di una statistica, vedi js/tips.js */
+#tip { position: fixed; z-index: 14; width: max-content; max-width: min(330px, calc(100vw - 24px)); padding: 10px 15px 12px; background: var(--slab); box-shadow: 0 0 0 var(--px) var(--edge); font-size: 1.05rem; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s, visibility .15s; }
+#tip.open { opacity: 1; visibility: visible; }
+#tip span { display: block; text-wrap: pretty; }
+#tip b { display: block; margin-bottom: 3px; font: 600 1.3rem/1.15 Grenze, "Ysabeau Office", Georgia, serif; color: var(--lit); }
+span[data-stat] { text-decoration: underline dotted var(--edge) 1px; text-underline-offset: 4px; white-space: nowrap; }
+.candles span[data-stat] { text-decoration: none; white-space: normal; }
+[data-stat]:not(li):hover, [data-stat]:hover > dt { color: var(--lit); }
+:is(td, th)[data-stat]:focus-visible { outline-offset: -3px; }
 .status:not(:empty) { position: fixed; z-index: 12; left: 50%; bottom: 28px; translate: -50% 0; width: max-content; max-width: min(620px, 92vw); padding: 14px 20px; background: var(--slab); box-shadow: 0 0 0 var(--px) var(--edge); font-weight: 600; animation: in .3s var(--ease); }
 .loading { color: var(--mute); }
 .notice { max-width: none; width: fit-content; padding: 16px 20px; background: var(--slab); box-shadow: 0 0 0 var(--px) var(--edge); }
@@ -95,6 +105,10 @@ main:focus, h2:focus { outline: none; }
 /* Scene */
 .view { position: relative; overflow: hidden; isolation: isolate; }
 .view > canvas { position: absolute; left: 0; top: 0; }
+/* Fin dove arriva la lanterna: non sul bordo trasparente dei conci, dove annerirebbe la pagina */
+.lit { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.room .lit { inset: calc(var(--z) * 10px); }
+.hall .lit { bottom: calc(var(--z) * 3px); }
 .lantern { position: absolute; left: 0; top: 0; width: calc(var(--z) * 112px); height: calc(var(--z) * 112px); background-size: 100% 100%; image-rendering: pixelated; mix-blend-mode: color-dodge; pointer-events: none; opacity: 0; transition: opacity .25s; }
 /* di giorno la stessa luce brucerebbe la scena */
 [data-theme="light"] .lantern { filter: brightness(.6); }

@@ -86,13 +86,15 @@ window.Stage = (() => {
     return P.c.toDataURL();
   }
   function lantern(box) {
-    const el = document.createElement('i'), from = box.closest('a') || box.closest('[data-light]') || box;
+    const area = document.createElement('i'), el = document.createElement('i'), from = box.closest('a') || box.closest('[data-light]') || box;
+    area.className = 'lit';
     el.className = 'lantern';
     el.style.backgroundImage = `url(${halo ||= glow()})`;
-    box.append(el);
+    area.append(el);
+    box.append(area);
     from.addEventListener('pointermove', e => {
       if (e.pointerType === 'touch' || !moving()) return;
-      const b = box.getBoundingClientRect(), z = css(box, '--z');
+      const b = area.getBoundingClientRect(), z = css(box, '--z');
       const at = v => Math.round((v - R * z) / z) * z;
       el.style.transform = `translate(${at(e.clientX - b.left)}px,${at(e.clientY - b.top)}px)`;
       el.style.opacity = 1;
