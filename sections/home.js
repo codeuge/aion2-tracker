@@ -12,19 +12,19 @@
     const nodes = sum(data.daevanion || [], 'totalNodeCount');
     const left = r && r.skills.reduce((n, s) => n + Math.max(0, s.target - s.now), 0);
     return `<div class="id">
-      <div class="niche"><div><img src="${icon(p.profileImage)}" alt="Ritratto di ${esc(p.characterName)}" width="512" height="512"></div><canvas data-scene="niche"></canvas></div>
+      <div class="niche"><div><img src="${icon(p.profileImage)}" alt="${T('Ritratto di', 'Portrait of')} ${esc(p.characterName)}" width="512" height="512"></div><canvas data-scene="niche"></canvas></div>
       <div class="bio">
         <h1 style="--n:${Math.max(1, [...String(p.characterName)].length)}">${esc(p.characterName)}</h1>
-        <p class="sub"><b>${esc(p.titleName)}</b><br>${esc(p.className)} di livello ${Number(p.characterLevel)}, ${esc(RACE[p.raceId] || p.raceName)}<br>Server ${esc(p.serverName)}, ${esc(Character.region(data.region))}</p>
+        <p class="sub"><b>${esc(p.titleName)}</b><br>${T(`${esc(p.className)} di livello ${Number(p.characterLevel)}`, `Level ${Number(p.characterLevel)} ${esc(p.className)}`)}, ${esc(RACE[p.raceId] || p.raceName)}<br>Server ${esc(p.serverName)}, ${esc(Character.region(data.region))}</p>
         <dl class="big">${big('Combat Power', p.combatPower)}${gs ? big('Gear Score', gs.value) : ''}</dl>
       </div>
       <dl class="facts">
-        ${r ? fact('Alla build mancano', left, left === 1 ? 'livello' : 'livelli') : ''}
+        ${r ? fact(T('Alla build mancano', 'Build gap'), left, left === 1 ? T('livello', 'level') : T('livelli', 'levels')) : ''}
         ${nodes ? fact('Daevanion', num(sum(data.daevanion, 'openNodeCount')), `/ ${num(nodes)}`) : ''}
-        ${data.titles ? fact('Titoli', num(data.titles.owned), `/ ${num(data.titles.total)}`) : ''}
-        ${fact('Dati del', when[0], when[1])}
+        ${data.titles ? fact(T('Titoli', 'Titles'), num(data.titles.owned), `/ ${num(data.titles.total)}`) : ''}
+        ${fact(T('Dati del', 'Data from'), when[0], when[1])}
       </dl>
-      <div class="act">${r ? `<a class="go" href="#upgrade">${r.steps.length ? `<span>Prossimo passo</span> ${esc(Upgrade.title(r.steps[0]))}` : 'Le sei carte della build sono complete'}</a>` : ''}
+      <div class="act">${r ? `<a class="go" href="#upgrade">${r.steps.length ? `<span>${T('Prossimo passo', 'Next step')}</span> ${esc(Upgrade.title(r.steps[0]))}` : T('Le sei carte della build sono complete', 'All six cards of the build are complete')}</a>` : ''}
         <div class="controls">${buttons}</div></div>
     </div>`;
   }
@@ -37,11 +37,11 @@
 
   function rooms(data) {
     const r = data && build(data), weak = data ? low(data) : [];
-    return room('arcana', 'Arcana', 'Le sei carte della build e i livelli finali', ARCANA.cards.slice(0, 3).map(c =>
+    return room('arcana', 'Arcana', T('Le sei carte della build e i livelli finali', 'The six cards of the build and the final levels'), ARCANA.cards.slice(0, 3).map(c =>
         line(`${c.name} of ${ARCANA.sets[c.set].suffix}`, Object.entries(c.skills)[0].join(' +')))) +
-      room('gear', 'Gear', data ? `${gear(data).length} pezzi equipaggiati, ${weak.length} da potenziare` : 'I pezzi equipaggiati, uno per uno', weak.slice(0, 3).map(i =>
-        line(esc(SLOT_NAME(i.slotPosName)), `+${Number(i.enchantLevel)} / ${Number(i.detail.maxEnchantLevel)}`, 'Potenziamento'))) +
-      room('upgrade', 'Upgrade', !r ? 'I prossimi passi per arrivare alla build' : r.steps.length ? `${r.steps.length} ${r.steps.length === 1 ? 'passo' : 'passi'} per arrivare alla build` : 'Carte complete, resta l’equipaggiamento',
+      room('gear', 'Gear', data ? T(`${gear(data).length} pezzi equipaggiati, ${weak.length} da potenziare`, `${gear(data).length} equipped pieces, ${weak.length} to enhance`) : T('I pezzi equipaggiati, uno per uno', 'Your equipped pieces, one by one'), weak.slice(0, 3).map(i =>
+        line(esc(SLOT_NAME(i.slotPosName)), `+${Number(i.enchantLevel)} / ${Number(i.detail.maxEnchantLevel)}`, T('Potenziamento', 'Enhancement')))) +
+      room('upgrade', 'Upgrade', !r ? T('I prossimi passi per arrivare alla build', 'The next steps to reach the build') : r.steps.length ? `${r.steps.length} ${r.steps.length === 1 ? T('passo', 'step') : T('passi', 'steps')} ${T('per arrivare alla build', 'to reach the build')}` : T('Carte complete, resta l’equipaggiamento', 'Cards complete, equipment still to do'),
         r ? r.skills.slice(0, 3).map(s => line(esc(s.skill), `${s.now} / ${s.target}`)) : []);
   }
 
@@ -49,7 +49,7 @@
   function candles(data) {
     const gods = (data.stats || []).filter(s => /\[/.test(s.name)).sort((a, b) => b.value - a.value);
     if (!gods.length) return '';
-    return `<section class="part">${Scenes.torch}<h2>Statistiche divine</h2>
+    return `<section class="part">${Scenes.torch}<h2>${T('Statistiche divine', 'Deity stats')}</h2>
       <ol class="candles">${gods.map((s, n) => {
         const [, stat, god] = s.name.match(/^(.*?)\s*\[(.*)\]/);
         return `<li data-stat="${esc(s.name)}"><div><canvas data-scene="candle" data-n="${n}" data-value="${Number(s.value)}" data-max="${Math.max(1, Number(gods[0].value))}"></canvas></div>

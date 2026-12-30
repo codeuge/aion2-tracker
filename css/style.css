@@ -63,6 +63,9 @@ main:focus, h2:focus { outline: none; }
 #nav a:hover::after, #nav a[aria-current]::after { transform: none; }
 .bar button { background: none; border: 1px solid var(--line); }
 .bar.night button { background: rgb(11 18 19 / .55); }
+#lang { display: flex; gap: 10px; }
+#lang i { color: var(--mute); }
+#lang .on { color: var(--ink); box-shadow: 0 4px var(--rose); }
 .bar button:hover { border-color: currentColor; background: var(--mark); }
 #progress { position: absolute; inset: auto 0 calc(var(--px) * -1); height: var(--px); background: var(--rose); transform: scaleX(0); transform-origin: left; opacity: 0; }
 .solid #progress { opacity: 1; }
@@ -87,9 +90,9 @@ main:focus, h2:focus { outline: none; }
 .found { display: flex; flex-wrap: wrap; gap: 8px; }
 .found:not(:empty) { margin-top: 14px; }
 /* Descrizione di una statistica, vedi js/tips.js */
-#tip { position: fixed; z-index: 14; width: max-content; max-width: min(330px, calc(100vw - 24px)); padding: 10px 15px 12px; background: var(--slab); box-shadow: 0 0 0 var(--px) var(--edge); font-size: 1.05rem; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s, visibility .15s; }
+#tip { position: fixed; z-index: 14; width: max-content; max-width: min(450px, calc(100vw - 24px)); padding: 10px 15px 12px; background: var(--slab); box-shadow: 0 0 0 var(--px) var(--edge); font-size: 1.05rem; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s, visibility .15s; }
 #tip.open { opacity: 1; visibility: visible; }
-#tip span { display: block; text-wrap: pretty; }
+#tip span { display: block; text-wrap: pretty; white-space: pre-line; }
 #tip b { display: block; margin-bottom: 3px; font: 600 1.3rem/1.15 Grenze, "Ysabeau Office", Georgia, serif; color: var(--lit); }
 span[data-stat] { text-decoration: underline dotted var(--edge) 1px; text-underline-offset: 4px; white-space: nowrap; }
 .candles span[data-stat] { text-decoration: none; white-space: normal; }
@@ -460,3 +463,4 @@ mark { animation: paint .7s .4s var(--ease) backwards; }
 [data-motion="off"] *, [data-motion="off"] *::before, [data-motion="off"] *::after { transition: none !important; animation: none !important; }
 [data-motion="off"] #trail { display: none; }
 @media print { .wait { opacity: 1; } .bar, #trail, .torch { display: none; } }
+@media (max-width: 359px) { .bar { column-gap: 6px; } .bar button { padding-inline: 8px; } #lang { gap: 7px; } }

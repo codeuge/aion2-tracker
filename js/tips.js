@@ -1,6 +1,6 @@
 // Descrizioni delle statistiche: compaiono passando il mouse, con la tastiera (Tab, poi le frecce) o toccandole.
 // scan() riconosce da solo i nomi presenti in Stats: righe "nome valore", dati, tabelle e nomi dentro le frasi.
-// Dove il nome non è scritto si mette a mano, per esempio data-stat="Potenziamento".
+// Dove il nome non è scritto si mette a mano, per esempio data-stat="${T('Potenziamento', 'Enhancement')}".
 window.Tips = (() => {
   // Un nome dentro una frase, insieme al suo valore: "+5% Restoration", "Ambush +4", "Item Level 86(+27)"
   const NUM = '[+-]?\\d+(?:[.,]\\d+)*%?', NAMED = new RegExp(`((?:${NUM} )?${Stats.names.source}(?: ${NUM}(?:\\(\\+\\d+\\))?)?)`, 'g');
@@ -47,9 +47,11 @@ window.Tips = (() => {
   function place() {
     const r = (on.matches('.candles li') ? on.querySelector('b') : on).getBoundingClientRect(), roof = bar.getBoundingClientRect().bottom;
     if (r.bottom < roof || r.top > innerHeight) return hide();
-    const above = r.top - tip.offsetHeight - 10;
+    // Sopra la voce; se non c'è posto sotto, altrimenti dove ce n'è di più, senza uscire dallo schermo
+    const h = tip.offsetHeight, above = r.top - h - 10, below = r.bottom + 10;
+    const top = above > roof ? above : below + h < innerHeight ? below : Math.max(12, r.top - roof > innerHeight - r.bottom ? above : innerHeight - h - 12);
     tip.style.left = `${Math.max(12, Math.min((from ?? r.left + 24) - 24, innerWidth - tip.offsetWidth - 12))}px`;
-    tip.style.top = `${above > roof ? above : r.bottom + 10}px`;
+    tip.style.top = `${top}px`;
   }
   function show(el, x) {
     clearTimeout(timer);

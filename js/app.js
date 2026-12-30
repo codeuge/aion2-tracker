@@ -1,9 +1,9 @@
-// Menu, navigazione, tema ed effetti. Ogni sezione si registra con SECTIONS.push({ id, title, render(root, param), go(param) }).
+// Menu, navigazione, lingua, tema ed effetti. Ogni sezione si registra con SECTIONS.push({ id, title, render(root, param), go(param) }).
 // L'indirizzo è #sezione oppure #sezione/parametro, per esempio #gear/Ring1.
 // go(param), se c'è, aggiorna la sezione già aperta senza ridisegnarla tutta.
 (() => {
   const root = document.documentElement;
-  const [nav, main, themeBtn, motionBtn] = ['nav', 'main', 'theme', 'motion'].map(id => document.getElementById(id));
+  const [nav, main, langBtn, themeBtn, motionBtn] = ['nav', 'main', 'lang', 'theme', 'motion'].map(id => document.getElementById(id));
   let current = null;
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* resta fino alla chiusura */ } };
   const route = () => {
@@ -54,10 +54,10 @@
 
   // Tema: di notte il tema scuro, all'alba quello chiaro
   function themeLabel() {
-    const name = Stage.dark() ? 'scuro' : 'chiaro';
-    themeBtn.innerHTML = `Tema<span>: ${name}</span>`;
-    themeBtn.setAttribute('aria-label', `Tema: ${name}`);
-    themeBtn.title = `Passa al tema ${Stage.dark() ? 'chiaro' : 'scuro'}`;
+    const name = Stage.dark() ? T('scuro', 'dark') : T('chiaro', 'light'), what = T('Tema', 'Theme');
+    themeBtn.innerHTML = `${what}<span>: ${name}</span>`;
+    themeBtn.setAttribute('aria-label', `${what}: ${name}`);
+    themeBtn.title = Stage.dark() ? T('Passa al tema chiaro', 'Switch to the light theme') : T('Passa al tema scuro', 'Switch to the dark theme');
     document.querySelector('meta[name="theme-color"]').content = Stage.dark() ? '#0b1213' : '#ccd2c4';
   }
   themeBtn.addEventListener('click', () => change(() => {
@@ -69,12 +69,14 @@
   }));
 
   // Effetti: spenti, ridotti, tutti
-  const NEXT = { off: 'calm', calm: 'on', on: 'off' }, NAME = { off: 'spenti', calm: 'ridotti', on: 'tutti' };
+  const NEXT = { off: 'calm', calm: 'on', on: 'off' };
   function motionLabel() {
-    const m = root.dataset.motion;
-    motionBtn.innerHTML = `Effetti<span>: ${NAME[m]}</span>`;
-    motionBtn.setAttribute('aria-label', `Effetti: ${NAME[m]}`);
-    motionBtn.title = { off: 'Riaccendi le scene', calm: 'Attiva anche parallasse, zoom e carte inclinate', on: 'Ferma tutte le animazioni' }[m];
+    const m = root.dataset.motion, what = T('Effetti', 'Effects');
+    const name = { off: T('spenti', 'off'), calm: T('ridotti', 'reduced'), on: T('tutti', 'all') }[m];
+    motionBtn.innerHTML = `${what}<span>: ${name}</span>`;
+    motionBtn.setAttribute('aria-label', `${what}: ${name}`);
+    motionBtn.title = { off: T('Riaccendi le scene', 'Turn the scenes back on'), calm: T('Attiva anche parallasse, zoom e carte inclinate', 'Also turn on parallax, zoom and tilting cards'),
+      on: T('Ferma tutte le animazioni', 'Stop all animations') }[m];
   }
   motionBtn.addEventListener('click', () => {
     root.dataset.motion = NEXT[root.dataset.motion];
@@ -83,6 +85,24 @@
     show(route()); // ripete le animazioni d'ingresso, così si vede subito la differenza
   });
 
+  // Lingua: ridisegna la sezione aperta e resta nello stesso punto della pagina
+  function langLabel() {
+    langBtn.innerHTML = ['it', 'en'].map(l => `<i${l === root.lang ? ' class="on"' : ''}>${l.toUpperCase()}</i>`).join('');
+    langBtn.setAttribute('aria-label', T('IT EN, lingua: italiano. Passa all’inglese', 'IT EN, language: English. Switch to Italian'));
+    langBtn.title = T('Switch to English', 'Passa all’italiano');
+  }
+  langBtn.addEventListener('click', () => change(() => {
+    const y = scrollY;
+    Lang.set(Lang.en() ? 'it' : 'en');
+    save('aion2-lang', root.lang);
+    langLabel();
+    themeLabel();
+    motionLabel();
+    show(route());
+    scrollTo({ top: y, behavior: 'instant' });
+  }));
+
+  langLabel();
   themeLabel();
   motionLabel();
   show(route());

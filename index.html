@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aion 2</title>
-<meta name="description" content="Build Arcana Assassin, equipaggiamento e prossimi upgrade in Aion 2.">
+<meta name="description" content="Build Arcana Assassin, equipaggiamento e prossimi upgrade in Aion 2." data-en="Assassin Arcana build, equipment and next upgrades in Aion 2.">
 <meta name="theme-color" content="#0b1213">
 <link rel="icon" href="img/favicon.svg">
 <link rel="preload" href="fonts/grenze.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,7 +12,9 @@
 <script>
   // Prima del CSS, per non mostrare per un attimo il tema sbagliato
   (function () {
-    var t, m; try { t = localStorage.getItem('aion2-theme'); m = localStorage.getItem('aion2-motion'); } catch (e) {}
+    var t, m, l; try { t = localStorage.getItem('aion2-theme'); m = localStorage.getItem('aion2-motion'); l = localStorage.getItem('aion2-lang'); } catch (e) {}
+    // Lingua: quella scelta nel sito, altrimenti italiano solo se lo è il browser
+    document.documentElement.lang = l === 'it' || l === 'en' ? l : /^it\b/i.test(navigator.language) ? 'it' : 'en';
     document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t
       : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     // Effetti: vale la scelta fatta nel sito. Con le animazioni di sistema spente si parte da quelli ridotti:
@@ -24,20 +26,22 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<a class="skip" href="#main">Vai al contenuto</a>
+<a class="skip" href="#main" data-en="Skip to content">Vai al contenuto</a>
 <header class="bar" id="bar">
   <a class="brand" href="#home">Aion 2</a>
-  <nav id="nav" aria-label="Sezioni"></nav>
+  <nav id="nav" aria-label="Sezioni" data-en="Sections"></nav>
+  <button type="button" id="lang"></button>
   <button type="button" id="motion"></button>
   <button type="button" id="theme"></button>
   <i id="progress" aria-hidden="true"></i>
 </header>
 <main id="main" tabindex="-1"></main>
 <p class="status" id="status" role="status"></p>
-<footer class="wrap"><p>Progetto amatoriale, non affiliato a NCSOFT. Aion 2, i suoi nomi e le sue immagini sono di NCSOFT.</p></footer>
-<noscript>Questo sito richiede JavaScript.</noscript>
+<footer class="wrap"><p data-en="Fan project, not affiliated with NCSOFT. Aion 2, its names and its images belong to NCSOFT.">Progetto amatoriale, non affiliato a NCSOFT. Aion 2, i suoi nomi e le sue immagini sono di NCSOFT.</p></footer>
+<noscript>Questo sito richiede JavaScript. This site needs JavaScript.</noscript>
 
 <script>window.SECTIONS = [];</script>
+<script src="js/lang.js"></script>
 <!-- Pixel art: motore, disegni, animazione -->
 <script src="js/px.js"></script>
 <script src="js/castle.js"></script>

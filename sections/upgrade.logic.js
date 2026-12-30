@@ -1,6 +1,6 @@
 // Confronta il personaggio con la build di ARCANA. Solo calcoli, nessuna grafica.
 window.Upgrade = (function () {
-  const A = window.ARCANA, MAX = 5;
+  const A = window.ARCANA, MAX = 5, and = () => T(' e ', ' and ');
   const goals = A.goals.map(g => g.skill);
   const isCard = i => /^Arcana/.test(i.slotPosName);
   const skillsOf = i => Object.fromEntries((i?.detail?.subSkills || []).map(s => [s.name, s.level]));
@@ -11,15 +11,15 @@ window.Upgrade = (function () {
     const set = A.sets[card.set], d = item?.detail, now = skillsOf(item);
     const need = Object.keys(card.skills).filter(s => !(card.optional || []).includes(s));
     const plan = { card, target: `${card.name} of ${set.suffix}`, item, now, enchant: item?.enchantLevel || 0, reasons: [] };
-    if (!item) plan.reasons.push('slot vuoto');
+    if (!item) plan.reasons.push(T('slot vuoto', 'empty slot'));
     else if (!d) return { ...plan, action: 'unknown' };
     else {
-      if (d.set?.name !== set.name) plan.reasons.push(`il set è ${d.set?.name || 'assente'}, serve ${set.name}`);
+      if (d.set?.name !== set.name) plan.reasons.push(T(`il set è ${d.set?.name || 'assente'}, serve ${set.name}`, `the set is ${d.set?.name || 'missing'}, you need ${set.name}`));
       const stats = (d.mainStats || []).map(s => s.name);
       const noStat = Object.keys(card.stat).filter(s => !stats.includes(s));
-      if (noStat.length) plan.reasons.push(`la statistica è ${stats.join(' e ')}, serve ${Object.keys(card.stat).join(' e ')}`);
+      if (noStat.length) plan.reasons.push(T(`la statistica è ${stats.join(and())}, serve ${Object.keys(card.stat).join(and())}`, `the stat is ${stats.join(and())}, you need ${Object.keys(card.stat).join(and())}`));
       plan.missing = need.filter(s => !now[s]);
-      if (plan.missing.length) plan.reasons.push(`mancano ${plan.missing.join(', ')}`);
+      if (plan.missing.length) plan.reasons.push(`${T('mancano', 'missing')} ${plan.missing.join(', ')}`);
     }
     if (plan.reasons.length) return { ...plan, action: 'craft' };
     plan.low = need.filter(s => now[s] < card.skills[s]);
@@ -75,7 +75,7 @@ window.Upgrade = (function () {
     return { skills, steps, pieces, base: skills.filter(s => s.base < s.baseTarget),
       unread: data.items.filter(i => !i.detail).map(i => i.slotPosName) };
   }
-  const title = p => p.action === 'craft' ? `Crea ${p.target}`
-    : p.enchant < MAX ? `Porta ${p.target} a +5` : `Ridistribuisci i livelli di ${p.target}`;
+  const title = p => p.action === 'craft' ? T(`Crea ${p.target}`, `Craft ${p.target}`)
+    : p.enchant < MAX ? T(`Porta ${p.target} a +5`, `Bring ${p.target} to +5`) : T(`Ridistribuisci i livelli di ${p.target}`, `Redistribute the levels of ${p.target}`);
   return { analyse, title };
 })();

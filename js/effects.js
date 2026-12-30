@@ -31,7 +31,7 @@ window.Effects = (() => {
     el.style.minWidth = el.offsetWidth + 'px';
     const step = now => {
       const k = Math.min(1, (now - start) / 750), v = Math.round(end * (1 - (1 - k) ** 3));
-      el.textContent = k < 1 ? v.toLocaleString('it-IT', { useGrouping: 'always' }) : final;
+      el.textContent = k < 1 ? Lang.num(v) : final;
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
